@@ -2,7 +2,6 @@
 
 > A calm, emotionally intelligent platform helping students and young adults reset their relationship with technology.
 
-
 ---
 
 ## What is Unplug?
@@ -44,5 +43,4 @@ The platform sits at the intersection of:
 | AI | Anthropic Claude API *(Phase 3)* |
 
 ---
-
 
