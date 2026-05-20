@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────────
+// USER PROFILE
+// Extends Supabase Auth — auth lives in Supabase,
+// app data lives here. Linked by matching UUID.
+// ─────────────────────────────────────────────
+model User {
+  id        String   @id                    // matches Supabase auth.users.id
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  checkIns  CheckIn[]
+  streaks   Streak[]
+  journals  JournalEntry[]
+
+  @@map("users")
+}
+
+// ─────────────────────────────────────────────
+// DAILY CHECK-IN
+// Core data loop — mood + screen time per day.
+// One check-in per user per day.
+// ─────────────────────────────────────────────
+model CheckIn {
+  id                String   @id @default(uuid())
+  userId            String   @map("user_id")
+  mood              Int      // 1–5 scale
+  screenTimeMinutes Int      @map("screen_time_minutes")
+  note              String?
+  createdAt         DateTime @default(now()) @map("created_at")
+  date              DateTime @db.Date
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@index([userId, createdAt])
+  @@map("check_ins")
+}
+
+// ─────────────────────────────────────────────
+// STREAK
+// Tracks consecutive check-in days.
+// ─────────────────────────────────────────────
+model Streak {
+  id            String    @id @default(uuid())
+  userId        String    @map("user_id")
+  currentCount  Int       @default(0) @map("current_count")
+  longestCount  Int       @default(0) @map("longest_count")
+  lastCheckedIn DateTime? @map("last_checked_in")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId])
+  @@map("streaks")
+}
+
+// ─────────────────────────────────────────────
+// JOURNAL ENTRY
+// Reflection prompts + free writing.
+// ─────────────────────────────────────────────
+model JournalEntry {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  prompt    String?
+  content   String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("journal_entries")
+}
